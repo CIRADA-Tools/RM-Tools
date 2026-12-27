@@ -6,11 +6,17 @@ import logging
 import os
 
 import numpy as np
+import pytest
 from astropy.io import fits
 
 # rmtools_fitIcube
 from RMtools_3D.do_fitIcube import make_model_I, open_datacube
 from RMtools_3D.make_freq_file import get_freq_array
+from RMutils.util_misc import (
+    fit_spec_poly5,
+    fit_StokesI_model,
+    renormalize_StokesI_model,
+)
 
 # import RMtools_3D
 # print(f"Using version {RMtools_3D.__file__}")
@@ -164,6 +170,29 @@ def test_stokesIfit_with_without_verbose():
     cleanup(outDir, prefixOut, polyOrd)
 
     logger.info("Stokes I fitting test finished succesfully")
+
+
+@pytest.mark.parametrize("fit_function", ["linear", "log"])
+@pytest.mark.parametrize("polyOrd", [1, 2, 4])
+@pytest.mark.parametrize("freq_ratio", [0.93, 1.1])
+def test_renormalized_errors_match_refit(fit_function, polyOrd, freq_ratio):
+    """
+    Changing the reference frequency only re-parameterizes the Stokes I model, so
+    the converted parameters and errors must match those from fitting the same
+    data directly at the new reference frequency.
+    """
+    rng = np.random.default_rng(1)
+    freqArr_Hz = np.linspace(800e6, 1088e6, 288)
+    dIArr = np.full_like(freqArr_Hz, 0.02)
+    IArr = 2.0 * (freqArr_Hz / 1.2e9) ** -0.7 + rng.normal(0, dIArr)
+
+    fit_result = fit_StokesI_model(freqArr_Hz, IArr, dIArr, polyOrd, fit_function)
+    new_freq = freq_ratio * fit_result.reference_frequency_Hz
+    renormalized = renormalize_StokesI_model(fit_result, new_freq)
+    refit = fit_spec_poly5(freqArr_Hz / new_freq, IArr, dIArr, polyOrd, fit_function)
+
+    np.testing.assert_allclose(renormalized.params[5], refit.params[5], rtol=1e-3)
+    np.testing.assert_allclose(renormalized.perror, refit.perror, rtol=1e-3)
 
 
 if __name__ == "__main__":
