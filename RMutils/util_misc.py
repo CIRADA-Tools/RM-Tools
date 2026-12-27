@@ -629,6 +629,7 @@ def renormalize_StokesI_model(
         ]
     elif fit_result.fit_function == "log":
         g2 = new_parms[5]  # Convenient shorthand for new value of g variable.
+        ln10 = np.log(10)
         new_errors = [
             np.sqrt(cov[0, 0]),
             np.sqrt(25 * lnx**2 * cov[0, 0] + 10 * lnx * cov[0, 1] + cov[1, 1]),
@@ -658,7 +659,7 @@ def renormalize_StokesI_model(
                 + 30 * lnx**6 * cov[0, 2]
                 + 20 * lnx**5 * cov[0, 3]
                 + 10 * lnx**4 * cov[0, 4]
-                + 16 * lnx**6 * cov[0, 5]
+                + 16 * lnx**6 * cov[1, 1]
                 + 24 * lnx**5 * cov[1, 2]
                 + 16 * lnx**4 * cov[1, 3]
                 + 8 * lnx**3 * cov[1, 4]
@@ -671,26 +672,26 @@ def renormalize_StokesI_model(
             ),
             np.abs(g2)
             * np.sqrt(
-                lnx**10 * cov[0, 0]
-                + 2 * lnx**9 * cov[0, 1]
-                + 2 * lnx**8 * cov[0, 2]
-                + 2 * lnx**7 * cov[0, 3]
-                + 2 * lnx**6 * cov[0, 4]
-                + 2 * lnx**5 / g * np.log(10) * cov[0, 5]
-                + lnx**8 * cov[1, 1]
-                + 2 * lnx**7 * cov[1, 2]
-                + 2 * lnx**6 * cov[1, 3]
-                + 2 * lnx**5 * cov[1, 4]
-                + 2 * lnx**4 / g * np.log(10) * cov[1, 5]
-                + lnx**6 * cov[2, 2]
-                + 2 * lnx**5 * cov[2, 3]
-                + 2 * lnx**4 * cov[2, 4]
-                + 2 * lnx**3 / g * np.log(10) * cov[2, 5]
-                + lnx**4 * cov[3, 3]
-                + 2 * lnx**3 * cov[3, 4]
-                + 2 * lnx**2 / g * np.log(10) * cov[3, 5]
-                + lnx**2 * cov[4, 4]
-                + 2 * lnx / g * np.log(10) * cov[4, 5]
+                ln10**2 * lnx**10 * cov[0, 0]
+                + 2 * ln10**2 * lnx**9 * cov[0, 1]
+                + 2 * ln10**2 * lnx**8 * cov[0, 2]
+                + 2 * ln10**2 * lnx**7 * cov[0, 3]
+                + 2 * ln10**2 * lnx**6 * cov[0, 4]
+                + 2 * lnx**5 / g * ln10 * cov[0, 5]
+                + ln10**2 * lnx**8 * cov[1, 1]
+                + 2 * ln10**2 * lnx**7 * cov[1, 2]
+                + 2 * ln10**2 * lnx**6 * cov[1, 3]
+                + 2 * ln10**2 * lnx**5 * cov[1, 4]
+                + 2 * lnx**4 / g * ln10 * cov[1, 5]
+                + ln10**2 * lnx**6 * cov[2, 2]
+                + 2 * ln10**2 * lnx**5 * cov[2, 3]
+                + 2 * ln10**2 * lnx**4 * cov[2, 4]
+                + 2 * lnx**3 / g * ln10 * cov[2, 5]
+                + ln10**2 * lnx**4 * cov[3, 3]
+                + 2 * ln10**2 * lnx**3 * cov[3, 4]
+                + 2 * lnx**2 / g * ln10 * cov[3, 5]
+                + ln10**2 * lnx**2 * cov[4, 4]
+                + 2 * lnx / g * ln10 * cov[4, 5]
                 + 1 / g**2 * cov[5, 5]
             ),
         ]
